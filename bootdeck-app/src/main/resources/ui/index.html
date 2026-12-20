@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bootdeck</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="desk">
+  <aside class="rail">
+    <div class="ws">
+      <img src="icon.svg" alt="Bootdeck" width="20" height="20">
+      <div class="ws-text">
+        <strong id="ws-name">Bootdeck</strong>
+        <span id="root" class="path mono"></span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Màn hình">
+      <a href="#doctor" data-tab="doctor"><span>Doctor</span><span id="badge-doctor" class="n"></span></a>
+      <a href="#services" data-tab="services"><span>Services</span><span id="badge-services" class="n"></span></a>
+      <a href="#logs" data-tab="logs"><span>Logs</span><span id="badge-logs" class="n"></span></a>
+      <a href="#kafka" data-tab="kafka" hidden><span>Kafka</span><span id="badge-kafka" class="n"></span></a>
+      <a href="#migrations" data-tab="migrations" hidden><span>Migration</span><span id="badge-migrations" class="n"></span></a>
+    </nav>
+
+    <ul id="roster" class="roster" aria-label="Service, bấm để xem log"></ul>
+
+    <div class="rail-foot">
+      <span id="engine" class="engine"></span>
+      <button id="settings-btn" class="btn quiet" aria-haspopup="dialog" aria-expanded="false">Cài đặt</button>
+    </div>
+
+    <div id="settings" class="popover" role="dialog" aria-label="Cài đặt" hidden>
+      <label class="check"><input type="checkbox" id="set-notifications">
+        <span>Thông báo của Windows khi service sẵn sàng, hỏng hoặc dừng</span></label>
+      <button id="set-test" class="btn small">Gửi thử thông báo</button>
+      <label class="check"><input type="checkbox" id="set-persist">
+        <span>Lưu log ra đĩa, giữ 7 ngày, tối đa 500 MB</span></label>
+      <p id="set-logdir" class="path mono"></p>
+    </div>
+  </aside>
+
+  <main>
+    <section id="tab-doctor" class="tab" hidden>
+      <header class="head">
+        <div>
+          <h1>Doctor</h1>
+          <p id="doctor-meta" class="sub"></p>
+        </div>
+        <button id="doctor-rescan" class="btn">Quét lại</button>
+      </header>
+      <p id="doctor-summary" class="tally"></p>
+      <div id="findings"></div>
+    </section>
+
+    <section id="tab-services" class="tab" hidden>
+      <header class="head">
+        <div>
+          <h1>Services</h1>
+          <p id="services-meta" class="sub"></p>
+        </div>
+        <button id="services-rescan" class="btn" title="Đọc lại dự án và docker-compose">Đọc lại cấu hình</button>
+      </header>
+      <div class="presets"><span class="label">Bật nhanh</span><span id="presets" class="seg wide"></span></div>
+      <p id="docker-off" class="alert" hidden>Docker Engine chưa chạy, nên chỉ chạy được service từ code. Mở Docker Desktop và đợi khoảng 30 giây.</p>
+      <ul id="warnings" class="warnings"></ul>
+      <table class="ledger services">
+        <thead>
+        <tr><th scope="col">Service</th><th scope="col" class="num">Cổng</th><th scope="col">Chạy từ</th>
+          <th scope="col">Trạng thái</th><th scope="col">Mở nhanh</th><th scope="col">Chi tiết</th></tr>
+        </thead>
+        <tbody id="service-rows"></tbody>
+      </table>
+    </section>
+
+    <section id="tab-logs" class="tab logs" hidden>
+      <div class="logbar">
+        <div id="log-services" class="chips" aria-label="Lọc theo service"></div>
+        <div class="logtools">
+          <select id="log-level" aria-label="Mức log">
+            <option value="">Mọi mức</option>
+            <option value="INFO">INFO trở lên</option>
+            <option value="WARN">WARN trở lên</option>
+            <option value="ERROR">Chỉ ERROR</option>
+          </select>
+          <input id="log-text" type="search" placeholder="Tìm trong log" aria-label="Tìm trong log">
+          <button id="log-trace" class="chip trace" hidden></button>
+          <button id="log-errors" class="btn" aria-expanded="false">Lỗi <span id="log-errors-count" class="n"></span></button>
+          <button id="log-pause" class="btn">Tạm dừng</button>
+          <button id="log-clear" class="btn">Xoá màn hình</button>
+          <span class="export">
+            <select id="log-export-range" aria-label="Khoảng thời gian xuất">
+              <option value="900000">15 phút gần nhất</option>
+              <option value="3600000">1 giờ gần nhất</option>
+              <option value="today">Hôm nay</option>
+              <option value="0">Tất cả</option>
+            </select>
+            <a id="log-export" class="btn" href="#" title="Tải các dòng khớp bộ lọc thành file .log">Xuất</a>
+          </span>
+        </div>
+      </div>
+      <div class="logbody">
+        <div id="log-view" class="logview mono" tabindex="0" aria-label="Log"></div>
+        <aside id="error-panel" class="errorpanel" hidden>
+          <header class="panel-head">
+            <h2>Lỗi theo loại</h2>
+            <button id="errors-reset" class="btn small">Xoá thống kê</button>
+          </header>
+          <ol id="error-rows" class="errors"></ol>
+        </aside>
+      </div>
+      <p id="log-status" class="sub"></p>
+    </section>
+
+    <section id="tab-kafka" class="tab" hidden>
+      <header class="head">
+        <div>
+          <h1>Kafka</h1>
+          <p id="kafka-meta" class="sub"></p>
+        </div>
+        <button id="kafka-refresh" class="btn">Tải lại</button>
+      </header>
+      <div id="kafka-body"></div>
+    </section>
+
+    <section id="tab-migrations" class="tab" hidden>
+      <header class="head">
+        <div>
+          <h1>Migration</h1>
+          <p class="sub">Migration trong mã nguồn so với bảng lịch sử trong database</p>
+        </div>
+        <button id="migrations-refresh" class="btn">Kiểm tra lại</button>
+      </header>
+      <div id="migrations-body"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="loggers" class="dialog" aria-labelledby="loggers-title">
+  <form method="dialog" class="dialog-head">
+    <h2 id="loggers-title">Mức log</h2>
+    <span id="loggers-via" class="sub"></span>
+    <button class="btn small" value="close">Đóng</button>
+  </form>
+  <div class="setline">
+    <input id="loggers-name" list="loggers-names" placeholder="Logger hoặc package, ví dụ org.hibernate.SQL" aria-label="Tên logger">
+    <datalist id="loggers-names"></datalist>
+    <select id="loggers-level" aria-label="Mức"></select>
+    <button id="loggers-apply" class="btn primary">Áp dụng</button>
+  </div>
+  <p class="sub">Có hiệu lực ngay, mất khi service khởi động lại.</p>
+  <input id="loggers-filter" type="search" placeholder="Lọc danh sách" aria-label="Lọc logger">
+  <div class="dialog-scroll">
+    <table class="ledger">
+      <thead><tr><th scope="col">Logger</th><th scope="col">Đang dùng</th><th scope="col">Đặt riêng</th></tr></thead>
+      <tbody id="loggers-rows"></tbody>
+    </table>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

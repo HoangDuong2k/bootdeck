@@ -1,0 +1,13 @@
+target/
+dist/
+*.aot
+*.log
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.taste-skill/
+
+# Công cụ riêng trên máy (taste-skill, cài đặt Claude Code)
+.claude/

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.bootdeck</groupId>
+        <artifactId>bootdeck-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>bootdeck-app</artifactId>
+    <name>Bootdeck app</name>
+    <description>Giao diện web chạy ở máy: máy chủ HTTP có sẵn trong JDK (jdk.httpserver) + HTML/JS thuần, không framework.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.bootdeck</groupId>
+            <artifactId>bootdeck-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
